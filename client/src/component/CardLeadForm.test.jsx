@@ -18,3 +18,14 @@ test('a failed submission retries with the same key and only a confirmed save sh
   await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('सेव हो गई'));
   expect(axios.post.mock.calls[1][1].idempotencyKey).toBe(first.idempotencyKey);
 });
+test('rejects invalid phone strings without submitting', async () => {
+  axios.post.mockClear();
+  render(<CardLeadForm card={{ _id: 'card123' }} quantity="100" />);
+  fireEvent.click(screen.getByText('दुकान से कॉल और कोटेशन चाहिए?'));
+  fireEvent.change(screen.getByLabelText('आपका नाम'), { target: { value: 'Test customer' } });
+  fireEvent.change(screen.getByLabelText('मोबाइल नंबर'), { target: { value: '-------' } });
+  const form = screen.getByRole('button').closest('form');
+  fireEvent.submit(form);
+  expect(await screen.findByRole('alert')).toHaveTextContent('मोबाइल नंबर');
+  expect(axios.post).not.toHaveBeenCalled();
+});
