@@ -20,8 +20,9 @@ export default function CardLeadForm({ card, quantity }) {
       phone: String(fields.get('phone')).trim(),
       message: 'Customer requested a callback and a printing quotation through the website.'
     };
-    if (!/^\+?[\d ()-]{7,25}$/.test(payload.phone)) {
-      setError('कृपया सही मोबाइल नंबर लिखें।');
+    const normalizedPhone = payload.phone.replace(/[\s()-]/g, '');
+    if (!/^(?:\+91|91|0)?[6-9]\d{9}$/.test(normalizedPhone)) {
+      setError('कृपया सही 10 अंकों का भारतीय मोबाइल नंबर लिखें।');
       return;
     }
     const fingerprint = JSON.stringify(payload);
